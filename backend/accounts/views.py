@@ -15,8 +15,16 @@ from rest_framework.response import Response
 
 from .forms import SignupForm
 from .serializers import PasswordChangeSerializer, RegistrationSerializer, UserSerializer
-
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 User = get_user_model()
+
 
 
 class RegisterView(generics.CreateAPIView):
@@ -142,3 +150,29 @@ class AccessibleLogoutView(TemplateView):
         return str(self.default_redirect)
 
 
+class HelloJWTView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response({"message":f"Hello, {request.user.username}, you are authenticated with JWT"})
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        refresh_token = request.data.get("refresh")
+        if not refresh_token:
+            return Response({"detail":"Refresh token is required."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response({"detail":"Token blacklisted successsfully"},status=status.HTTP_205_RESET_CONTENT)
+        except Exception:
+            return Response({"detail":"Invalid token "},status=status.HTTP_400_BAD_REQUEST)
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def hello_view(request):
+    return Response({"message": f"hello Suhani , JWT works! ", "User":"bhardwajsuhani87@gmail.com"})
